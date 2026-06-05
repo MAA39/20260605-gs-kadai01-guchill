@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Guchill</title>
+    <style>
+      :root {
+        font-family: system-ui, -apple-system, "Hiragino Kaku Gothic ProN", sans-serif;
+      }
+      body {
+        max-width: 860px;
+        margin: 0 auto;
+        padding: 24px 16px 64px;
+        line-height: 1.6;
+        color: #1b1b1b;
+        background: #f7f7f2;
+      }
+      h1 {
+        font-size: 1.3rem;
+      }
+      .note {
+        font-size: 0.85rem;
+        color: #666;
+        margin-bottom: 16px;
+      }
+      .runtime-mode {
+        color: #777;
+        font-size: 0.86rem;
+        white-space: nowrap;
+      }
+      .saved-threads {
+        margin: 16px 0 18px;
+        padding: 12px;
+        border: 1px solid #d8d8cf;
+        border-radius: 6px;
+        background: #fcfcf7;
+      }
+      .saved-threads-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 8px;
+      }
+      .saved-threads-title {
+        margin: 0;
+        color: #334;
+        font-size: 0.92rem;
+        font-weight: 700;
+      }
+      .saved-threads-note {
+        color: #777;
+        font-size: 0.78rem;
+      }
+      .saved-thread-toolbar {
+        display: grid;
+        grid-template-columns: 1fr auto auto;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+      .saved-thread-search,
+      .saved-thread-sort {
+        box-sizing: border-box;
+        min-width: 0;
+        padding: 7px 9px;
+        border: 1px solid #d0d0c8;
+        border-radius: 6px;
+        background: #fff;
+        font-size: 0.86rem;
+      }
+      .saved-thread-export {
+        padding: 7px 12px;
+        background: #566b78;
+        font-size: 0.86rem;
+      }
+      @media (max-width: 640px) {
+        .saved-thread-toolbar {
+          grid-template-columns: 1fr;
+        }
+      }
+      .saved-thread-list {
+        display: grid;
+        gap: 6px;
+      }
+      .saved-thread-item {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 10px;
+        border: 1px solid #e2e0d7;
+        border-radius: 6px;
+        background: #fff;
+      }
+      .saved-thread-open {
+        min-width: 0;
+        padding: 0;
+        border: none;
+        background: transparent;
+        color: #1d1d1d;
+        text-align: left;
+        cursor: pointer;
+      }
+      .saved-thread-open:disabled {
+        background: transparent;
+        color: #999;
+      }
+      .saved-thread-name {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-weight: 700;
+      }
+      .saved-thread-meta {
+        display: block;
+        color: #777;
+        font-size: 0.78rem;
+      }
+      .saved-thread-delete {
+        padding: 5px 9px;
+        background: #777;
+        font-size: 0.82rem;
+      }
+      .saved-thread-empty {
+        color: #777;
+        font-size: 0.86rem;
+      }
+      textarea {
+        width: 100%;
+        min-height: 120px;
+        box-sizing: border-box;
+        padding: 10px;
+        font-size: 1rem;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        resize: vertical;
+      }
+      .title-input,
+      select {
+        box-sizing: border-box;
+        padding: 8px 10px;
+        font-size: 1rem;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+      }
+      .title-input {
+        width: 100%;
+        margin-bottom: 10px;
+      }
+      .controls {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin: 12px 0;
+        flex-wrap: wrap;
+      }
+      .tone-control {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: #444;
+      }
+      button {
+        padding: 8px 20px;
+        font-size: 1rem;
+        border: none;
+        border-radius: 6px;
+        background: #2b6cb0;
+        color: #fff;
+        cursor: pointer;
+      }
+      button:disabled {
+        background: #9bb6cf;
+        cursor: default;
+      }
+      #response {
+        margin-top: 20px;
+        padding: 16px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        background: #fafafa;
+        white-space: pre-wrap;
+        word-break: break-word;
+        min-height: 40px;
+      }
+      #progress {
+        display: none;
+        margin-top: 16px;
+        padding: 12px 14px;
+        border: 1px solid #d8e2ed;
+        border-radius: 6px;
+        background: #f7fbff;
+        color: #263746;
+      }
+      #progress.active {
+        display: block;
+      }
+      #progress.error {
+        border-color: #e5b7b7;
+        background: #fff7f7;
+      }
+      #progress.success {
+        border-color: #b9d8be;
+        background: #f7fff8;
+      }
+      .progress-title {
+        margin: 0 0 8px;
+        font-size: 0.88rem;
+        font-weight: 700;
+      }
+      .progress-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .progress-step {
+        display: grid;
+        grid-template-columns: 22px 1fr;
+        gap: 8px;
+        padding: 6px 0;
+        color: #6f7f8d;
+      }
+      .progress-step::before {
+        content: "";
+        width: 9px;
+        height: 9px;
+        margin-top: 0.45em;
+        border: 2px solid #b8c5d0;
+        border-radius: 50%;
+        box-sizing: border-box;
+      }
+      .progress-step.done {
+        color: #314252;
+      }
+      .progress-step.done::before {
+        border-color: #2f7d4f;
+        background: #2f7d4f;
+      }
+      .progress-step.current {
+        color: #1f4f82;
+      }
+      .progress-step.current::before {
+        border-color: #2b6cb0;
+        background: #2b6cb0;
+        box-shadow: 0 0 0 4px rgba(43, 108, 176, 0.14);
+      }
+      .progress-step.error {
+        color: #9d2f2f;
+      }
+      .progress-step.error::before {
+        border-color: #c24242;
+        background: #c24242;
+      }
+      .progress-label {
+        display: block;
+        font-weight: 700;
+      }
+      .progress-detail {
+        display: block;
+        font-size: 0.82rem;
+        color: inherit;
+      }
+      /* safety precheck で弾かれた場合の控えめな注意スタイル */
+      #response.safety {
+        background: #fff8e1;
+        border-color: #f0d27a;
+      }
+      #board-thread {
+        margin-top: 20px;
+        border: 1px solid #d4d4d4;
+        border-radius: 6px;
+        background: #fbfbf7;
+      }
+      .board-title {
+        margin: 0;
+        padding: 14px 16px;
+        border-bottom: 1px solid #deded6;
+        font-size: 1rem;
+      }
+      .board-post {
+        padding: 12px 16px;
+        border-bottom: 1px solid #e6e2d8;
+      }
+      .board-post:last-child {
+        border-bottom: none;
+      }
+      .board-post-meta {
+        margin-bottom: 6px;
+        color: #24613f;
+        font-size: 0.9rem;
+        font-weight: 700;
+      }
+      .board-post-body {
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+      .reply-anchor {
+        color: #1f5f3c;
+        font-weight: 700;
+        text-decoration: underline;
+        text-underline-offset: 2px;
+        cursor: pointer;
+      }
+      .board-post.highlight {
+        animation: post-highlight 1.8s ease-out;
+      }
+      @keyframes post-highlight {
+        0% {
+          background: #fff1b8;
+        }
+        100% {
+          background: transparent;
+        }
+      }
+      .board-fallback-note {
+        margin-top: 10px;
+        color: #8a5a00;
+        font-size: 0.85rem;
+      }
+      .stream-preview {
+        margin-top: 16px;
+        padding: 12px 14px;
+        border: 1px solid #d8d0bd;
+        border-radius: 6px;
+        background: #fffdf7;
+      }
+      .stream-preview-title {
+        margin: 0 0 8px;
+        color: #775f2b;
+        font-size: 0.86rem;
+        font-weight: 700;
+      }
+      .stream-preview-body {
+        max-height: 180px;
+        overflow: auto;
+        white-space: pre-wrap;
+        word-break: break-word;
+        color: #514638;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 0.82rem;
+        line-height: 1.5;
+      }
+      .stream-preview.waiting .stream-preview-body {
+        color: #775f2b;
+        font-family: inherit;
+        font-size: 0.9rem;
+      }
+      .empty-thread {
+        margin-top: 20px;
+        padding: 18px;
+        border: 1px dashed #c9c9bf;
+        border-radius: 6px;
+        background: #fcfcfa;
+        color: #777;
+      }
+      .followup-panel {
+        margin-top: 16px;
+        padding-top: 14px;
+        border-top: 1px solid #ddd;
+      }
+      .followup-panel textarea {
+        min-height: 88px;
+        background: #fff;
+      }
+      .followup-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 10px;
+        flex-wrap: wrap;
+      }
+      #new-thread {
+        background: #666;
+      }
+      .board-post-system .board-post-meta {
+        color: #8a5a00;
+      }
+      .status {
+        font-size: 0.85rem;
+        color: #888;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Guchill</h1>
+    <p class="note">
+      匿名掲示板風に相談を整理するアプリ。AIモードでは Codex app-server、Demoモードではブラウザ内の固定生成を使います。<br />
+      これは医療・心理療法・診断・緊急支援の代替ではありません。
+    </p>
+
+    <section id="saved-threads" class="saved-threads" aria-label="保存済みスレ">
+      <div class="saved-threads-header">
+        <h2 class="saved-threads-title">保存済みスレ</h2>
+        <span class="saved-threads-note">このブラウザのLocalStorageに保存</span>
+      </div>
+      <div class="saved-thread-toolbar">
+        <input id="saved-thread-search" class="saved-thread-search" placeholder="保存済みスレを検索" />
+        <select id="saved-thread-sort" class="saved-thread-sort">
+          <option value="updated_desc">更新が新しい順</option>
+          <option value="created_desc">作成が新しい順</option>
+          <option value="posts_desc">レス数が多い順</option>
+        </select>
+        <button id="saved-thread-export" type="button" class="saved-thread-export">エクスポート</button>
+      </div>
+      <div id="saved-thread-list" class="saved-thread-list"></div>
+    </section>
+
+    <input id="title" class="title-input" placeholder="スレタイ（任意）" />
+    <textarea id="message" placeholder="相談したいことを書いてください…"></textarea>
+
+    <div class="controls">
+      <label class="tone-control">
+        雰囲気
+        <select id="tone">
+          <option value="normal">ふつう</option>
+          <option value="soft">やさしめ</option>
+          <option value="spicy_safe">ちょい辛口だけど安全</option>
+        </select>
+      </label>
+      <button id="send">スレを立てる</button>
+      <span id="runtime-mode" class="runtime-mode"></span>
+      <span class="status" id="status"></span>
+    </div>
+
+    <div id="progress" aria-live="polite"></div>
+    <div id="stream-preview" class="stream-preview" data-preview="initial" hidden>
+      <p class="stream-preview-title">生成中プレビュー</p>
+      <div id="stream-preview-body" class="stream-preview-body"></div>
+    </div>
+    <div id="empty-thread" class="empty-thread">
+      相談を書くと、匿名掲示板風のレスがここに並びます。
+    </div>
+    <div id="response" hidden></div>
+    <div id="board-thread" hidden></div>
+    <div id="followup-panel" class="followup-panel" hidden>
+      <div id="followup-stream-preview" class="stream-preview" data-preview="followup" hidden>
+        <p class="stream-preview-title">住民がレスを作成中...</p>
+        <div id="followup-stream-preview-body" class="stream-preview-body"></div>
+      </div>
+      <textarea id="followup-message" placeholder="補足・追加相談・住民への聞き返しを書く"></textarea>
+      <div class="followup-actions">
+        <button id="followup-send">追加で聞く</button>
+        <button id="new-thread" type="button">新しい相談を始める</button>
+      </div>
+    </div>
+
+    <script src="./progress.js"></script>
+    <script src="./boardText.js"></script>
+    <script src="./threadStore.js"></script>
+    <script src="./demoResponder.js"></script>
+    <script src="./chatClient.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>

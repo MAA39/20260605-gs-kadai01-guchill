@@ -1,0 +1,10 @@
+node_modules/
+dist-test/
+schemas/
+.DS_Store
+.env
+.env.*
+
+# Local implementation notes; not needed for the submitted app or GitHub Pages.
+HANDOFF.md
+docs/superpowers/

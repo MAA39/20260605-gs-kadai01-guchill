@@ -1,0 +1,24 @@
+{
+  "name": "guchill",
+  "version": "0.1.0",
+  "private": true,
+  "description": "匿名掲示板風に相談を整理できるGS課題アプリ",
+  "scripts": {
+    "spawn": "tsx src/00-spawn.ts",
+    "init": "tsx src/01-initialize.ts",
+    "console": "tsx src/02-consoleTurn.ts",
+    "dev": "tsx src/server.ts",
+    "test": "rm -rf dist-test && tsc -p tsconfig.test.json && node --test",
+    "typecheck": "tsc --noEmit",
+    "build:pages": "node scripts/build-pages.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}
